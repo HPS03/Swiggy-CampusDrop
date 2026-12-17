@@ -20,11 +20,14 @@ const slots = [
 let vendor, quantity, slot;
 const stats={shared:0,regular:0,refunds:0,spent:0};
 function dashboard(){
+  const count=stats.shared+stats.regular;
+  document.querySelector('#metrics').innerHTML =
+    [[count,'Orders collected'],['₹'+stats.spent,'Total spent'],['₹'+stats.shared*27,'Delivery savings']]
+      .map(([value,label])=>`<div><b>${value}</b>${label}</div>`).join('');
   document.querySelector('#stats').innerHTML =
-    row('Your completed orders',stats.shared+stats.regular)+
+
     row('Shared trips',stats.shared)+row('Regular trips',stats.regular)+
-    row('Refund requests',stats.refunds)+row('Your spend on collected meals','₹'+stats.spent)+
-    row('Your delivery savings','₹'+stats.shared*27);
+    row('Refund requests',stats.refunds);
 }
 const row = (label,value) => `<div class="row"><span>${label}</span><b>${value}</b></div>`;
 const button = (action,label,secondary=false) =>
@@ -45,19 +48,33 @@ function reset(){
 }
 function render(step){
   currentStep=step;
+  const active=['slot','cancel','track','arrive'].includes(step);
+  document.querySelector('#bagText').textContent=active?'My order':'My bag';
+  document.querySelector('#join').textContent=active?'View order →':'Join for ₹118 →';
+  document.querySelector('#order').scrollTop=0;
+  const stage=['bag','menu','restaurants'].includes(step)?0:step==='compare'?1:step==='review'?2:3;
+  document.querySelector('#steps').innerHTML=['Bag','Delivery','Review','Order'].map((label,i)=>
+    `<span class="${i<=stage?'reached':''}" ${i===stage?'aria-current="step"':''}>${label}</span>`).join('');
+
   document.querySelector('#vendor').textContent=vendor.name;
   const [name,unit] = meal;
   const price=unit*quantity;
   const regular = price+45, drop = price+18;
   const total = shared ? drop : regular;
   const time = shared ? slot.pickup : switched ? slot.fallback : '7:30 pm';
+  const wait=slot===slots[0]?15:45;
+  const comparison=`<div class="comparison">
+    <div>Regular<b>₹${regular}</b>7:30 pm</div>
+    <div>CampusDrop<b>₹${drop}</b>${slot.pickup}</div>
+    <strong>Save ₹27 for ${wait} extra minutes</strong></div>`;
   const amount = row('You paid','₹'+total);
   const pickup = row('Pickup','Main gate')+row('Arrival',time);
   const bill = row(quantity+' × '+name,'₹'+price)+row('Other charges','₹10');
   switch(step){
     case 'bag':
-      show('Your bag at 7:10 pm','Your dinner', `<div class="quantity"><button class="secondary" aria-label="Decrease quantity" data-action="minus" ${quantity===1?'disabled':''}>−</button>${quantity}<button class="secondary" aria-label="Increase quantity" data-action="plus" ${quantity===5?'disabled':''}>+</button></div>`+bill+row('Delivery fee','₹35')+
-        row('Total','₹'+regular)+'<p>Regular delivery by 7:30 pm. Save ₹27 if you can wait '+(slot===slots[0]?15:45)+' extra minutes.</p>'+
+      show('Your bag at 7:10 pm',name,
+        `<div class="quantity"><button class="secondary" aria-label="Decrease quantity" data-action="minus" ${quantity===1?'disabled':''}>−</button>${quantity}<button class="secondary" aria-label="Increase quantity" data-action="plus" ${quantity===5?'disabled':''}>+</button><b>₹${price}</b></div>`+
+        comparison+'<small>Includes ₹10 in other charges and ₹35 or ₹8 for delivery.</small>'+
         button('compare','Compare delivery options')+button('menu','Change meal',true)+button('restaurants','Browse restaurants',true));
       break;
     case 'restaurants':
@@ -69,10 +86,12 @@ function render(step){
         button('meal'+i,food+' · ₹'+cost,true)).join(''));
       break;
     case 'compare':
-      show('Main gate','Delivery options',row('Regular · 7:30 pm','₹'+regular)+
-        row('CampusDrop · '+slot.pickup,'₹'+drop)+row('Orders so far','4 of 5')+
-        '<progress max="5" value="4" aria-label="Four of five joined"></progress><p>Join by '+slot.cutoff+'. Others see only the order count.</p>'+
-        button('shared','Select CampusDrop')+button('later','Change shared pickup to '+(slot===slots[0]?slots[1]:slots[0]).pickup,true)+button('regular','Select regular',true)+button('bag','Back to bag',true));
+      show('Main gate','Delivery options',comparison+
+        row('Orders so far','4 of 5')+
+        '<progress max="5" value="4" aria-label="Four of five joined"></progress><p>Join by '+slot.cutoff+'. Your payment fills the last place. Other students only see the order count.</p>'+
+        button('shared','Join '+slot.pickup+' pickup · ₹'+drop)+
+        button('later','Change pickup to '+(slot===slots[0]?slots[1]:slots[0]).pickup,true)+
+        button('regular','Regular at 7:30 pm · ₹'+regular,true)+button('bag','Back to bag',true));
       break;
     case 'review':
       show('Review order',shared?'CampusDrop':'Regular delivery',bill+row('Delivery fee',shared?'₹8':'₹35')+
@@ -80,7 +99,7 @@ function render(step){
         button('pay','Pay ₹'+total+' in demo')+button('compare','Back to options',true));
       break;
     case 'slot':
-      show('Payment complete','5 of 5 orders',amount+row('Cutoff',slot.cutoff)+pickup+
+      show('Payment complete','5 of 5 orders','<progress max="5" value="5" aria-label="Slot full"></progress>'+amount+row('Cutoff',slot.cutoff)+pickup+
         '<p>Your order fills the slot. Advance the demo clock or simulate another student cancelling.</p>'+
         button('track','Check slot at '+slot.cutoff)+button('cancel','Simulate a cancellation',true));
       break;
@@ -96,7 +115,7 @@ function render(step){
         row('Extra charge','₹0')+'<p>This is a simulated refund.</p>'+button('reset','Start again'));
       break;
     case 'track':
-      show(shared?'Slot confirmed':'Regular delivery','On the way',amount+pickup+row('Your bag','CD-05')+
+      show(shared?'Slot confirmed':'Regular delivery','On the way',`<div class="route"><img src="assets/delivery-boy.svg" alt=""><b>${vendor.name}</b><b>Main gate</b></div>`+amount+pickup+row('Your bag','CD-05')+
         (shared?'<p>One rider is bringing five labelled bags. Keep your code private until pickup.</p>':'')+
         button('arrive','View arrival alert'));
       break;
@@ -110,12 +129,17 @@ function render(step){
       stats.spent+=total;
       dashboard();
       show('Order complete',shared?'₹27 saved':'Meal collected',row('Regular total','₹'+regular)+amount+
-        row('Collected at',time)+button('reset','Try another order'));
+        row('Collected at',time)+button('savings','View my savings')+button('reset','Try another order',true));
   }
 }
 app.addEventListener('click',event=>{
   const action=event.target.dataset.action;
   if(!action) return;
+  if(action==='savings'){
+    modal.close();
+    document.querySelector('#summary').scrollIntoView();
+    return;
+  }
   if(action==='reset') return reset();
   if(action==='plus'||action==='minus'){
     quantity=Math.max(1,Math.min(5,quantity+(action==='plus'?1:-1)));
@@ -185,36 +209,60 @@ function choose(r,m){
 document.querySelector('#close').onclick=()=>modal.close();
 document.querySelector('#open').onclick=openBag;
 document.querySelector('#quick').onclick=()=>choose(0,0);
+document.querySelector('#join').onclick=()=>{
+  choose(0,0);
+  if(currentStep==='bag')render('compare');
+};
 modal.addEventListener('click',event=>{
   const rect=modal.getBoundingClientRect();
   if(event.target===modal && (event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)) modal.close();
 });
-function drawCards(selected){
-  const all=selected===-1;
-  const choices=specials.map(([name,price,image,index])=>({
-    name,price,image,index,item:restaurants[index].meals.findIndex(([n])=>n===name)
-  }));
-  let html='';
-  if(!all){
-    const shop=restaurants[selected];
-    html='<section class="shop"><h3>'+shop.name+'</h3>'+shop.meals.map(([name,price],j)=>
-      '<div class="row"><span>'+name+' · ₹'+price+'</span><button data-shop="'+selected+'" data-item="'+j+'">Order</button></div>').join('')+'</section>';
-  } else {
-    html=choices.map(({name,price,image,index,item})=>
-      '<article><img loading="lazy" src="assets/'+image+'" alt="'+name+'"><small>'+restaurants[index].name+'</small><h3>'+name+'</h3><div class="row"><b>₹'+price+'</b><button data-shop="'+index+'" data-item="'+item+'">Order now</button></div></article>').join('')+
-      '<article class="special"><small>Campus Kitchen</small><h3>Dal rice bowl</h3><p>₹118 with shared delivery and all charges included.</p><div class="row"><b>₹100</b><button data-shop="0" data-item="0">Order now</button></div></article>';
-  }
-  cards.innerHTML=html;
-  [...filters.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i-1===selected)));
+const search=document.querySelector('#search');
+const budget=document.querySelector('#budget');
+const veg=document.querySelector('#veg');
+let selected=-2;
+const menu=restaurants.flatMap((shop,index)=>shop.meals.map(([name,price],item)=>{
+  const image=specials.find(s=>s[0]===name)?.[2];
+  return {name,price,index,item,image,restaurant:shop.name,
+    vegetarian:!['Classic cheeseburger','Spicy chicken wings','Double stack burger'].includes(name)};
+}));
+
+function drawCards(){
+  const query=search.value.trim().toLowerCase();
+  const featured=selected===-2;
+  const matches=menu.filter(d=>
+    (selected<0||d.index===selected)&&(!featured||d.image||d.name==='Dal rice bowl')&&
+    (d.name+' '+d.restaurant).toLowerCase().includes(query)&&
+    (!veg.checked||d.vegetarian)&&d.price+18<=Number(budget.value));
+  document.querySelector('#note').textContent=matches.length+(matches.length===1?' dish':' dishes')+' · Shared prices include all fees. Crossed-out prices show regular delivery.';
+  if(selected<=-1)matches.sort((a,b)=>Number(Boolean(b.image))-Number(Boolean(a.image)));
+  cards.classList.toggle('shop',selected>=0);
+  cards.innerHTML=matches.map(({name,price,index,item,image,restaurant,vegetarian})=>
+    `<article class="${image?'':'compact'}">
+      ${image?`<img loading="lazy" src="assets/${image}" alt="${name}">`:''}
+      <small>${restaurant} / ${vegetarian?'Veg':'Non-veg'}</small>
+      <h3>${name}</h3>
+      <div class="row"><div><b>₹${price+18}</b> <s>₹${price+45}</s><small>Shared pickup</small></div>
+      <button data-shop="${index}" data-item="${item}" aria-label="Order ${name}">Order now</button></div>
+    </article>`).join('')||'<div class="empty">No dishes match your filters. <button id="clear">Show all dishes</button></div>';
+  [...filters.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i-2===selected)));
 }
-['Featured',...restaurants.map(r=>r.name)].forEach((name,i)=>{
+['Featured','All dishes',...restaurants.map(r=>r.name)].forEach((name,i)=>{
   const btn=document.createElement('button');
   btn.textContent=name;
-  btn.onclick=()=>drawCards(i-1);
+  btn.onclick=()=>{selected=i-2;drawCards()};
   filters.appendChild(btn);
 });
+search.oninput=budget.onchange=veg.onchange=()=>{
+  if(selected===-2) selected=-1;
+  drawCards();
+};
 cards.onclick=e=>{
+  if(e.target.id==='clear'){
+    search.value=''; budget.value='500'; veg.checked=false; selected=-1;
+    drawCards();return;
+  }
   const b=e.target.closest('[data-shop]');
   if(b)choose(Number(b.dataset.shop),Number(b.dataset.item));
 };
-drawCards(-1);
+drawCards();

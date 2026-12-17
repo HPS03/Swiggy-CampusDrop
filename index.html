@@ -12,7 +12,7 @@
 <header><div class="wrap nav">
 <a href="#home" class="brand">CampusDrop<span>.</span></a>
 <nav id="links"><a href="#home">Home</a><a href="#menu">Menu</a><a href="#how">How it works</a><a href="#summary">My savings</a></nav>
-<button class="gold" id="open"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16l1 15H3zM8 10V6a4 4 0 0 1 8 0v4"/></svg> My bag</button>
+<button class="gold" id="open"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16l1 15H3zM8 10V6a4 4 0 0 1 8 0v4"/></svg> <span id="bagText">My bag</span></button>
 <button id="toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="links">☰</button>
 </div></header>
 <div class="wrap hero-body"><div class="copy">
@@ -23,10 +23,20 @@
 </div><div class="photo"><img src="assets/hero-banner.png" alt="Stacked burger with lettuce, tomato and cheese"></div></div>
 </section>
 <main>
+<section class="dropstrip" aria-label="Example shared pickup"><div class="wrap">
+<div><small>Campus Kitchen / Demo</small><b>Main gate pickup</b></div>
+<div><small>Join by 7:15 pm</small><b>7:45 pm slot</b></div>
+<div><small>4 of 5 orders</small><div class="seats" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
+<button id="join">Join for ₹118 →</button>
+</div></section>
 <section class="wrap" id="menu">
 <div class="script">Tonight’s menu</div>
 <h2>Campus <i>favourites</i></h2>
 <div id="filters" aria-label="Filter menu"></div>
+<div class="tools"><input id="search" type="search" placeholder="Search dishes or restaurants" aria-label="Search dishes or restaurants">
+<select id="budget" aria-label="Budget including fees"><option value="500">Any budget</option><option value="120">Up to ₹120</option><option value="150">Up to ₹150</option><option value="180">Up to ₹180</option></select>
+<label><input id="veg" type="checkbox"> Veg only</label></div>
+<p id="note" aria-live="polite"></p>
 <div id="cards"></div>
 </section>
 <section id="how"><div class="wrap explanation">
@@ -36,9 +46,9 @@
 <li><b>Join four other students.</b> Order by 7:15 pm for 7:45 pm pickup or by 7:45 pm for 8:15 pm pickup.</li>
 <li><b>Collect your bag.</b> Show your code at the main gate. If the slot falls short, choose a refund or pay ₹27 more for regular delivery.</li></ol>
 <a class="gold" href="#menu">Choose dinner →</a></div></div></section>
-<section id="summary" class="wrap"><div class="script">This visit</div><h2>My <i>savings</i></h2><div id="stats"></div>
+<section id="summary" class="wrap"><div class="script">This visit</div><h2>My <i>savings</i></h2><div id="metrics"></div><div id="stats"></div>
 <p>Demo totals reset on refresh. Only collected meals count towards spending and savings.</p></section>
 </main>
 <footer>Hungry Hackers &nbsp; / &nbsp; ABV-IIITM Gwalior<br>Student prototype • All orders and payments are simulated.</footer>
-<dialog id="order" aria-label="CampusDrop checkout"><div class="bar"><span id="vendor"></span><button id="reset">Restart demo</button><button id="close" aria-label="Close checkout">×</button></div><div id="app" aria-live="polite"></div><small>Demo only. No real payment or order.</small></dialog>
+<dialog id="order" aria-label="CampusDrop checkout"><div class="bar"><span id="vendor"></span><button id="reset">Restart demo</button><button id="close" aria-label="Close checkout">×</button></div><div id="steps"></div><div id="app" aria-live="polite"></div><small>Demo only. No real payment or order.</small></dialog>
 </body></html>
