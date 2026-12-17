@@ -8,6 +8,15 @@ CampusDrop lets students pay separately and share one delivery to their campus g
 
 [![CampusDrop homepage showing the ₹118 pickup offer, cutoff time and four of five orders filled](docs/homepage.jpg)](https://swiggy-campusdrop.vercel.app/)
 
+<details>
+<summary>See the menu and how shared pickup works</summary>
+
+![Menu with restaurant, budget and vegetarian filters and the 7:45 pm pickup slot](docs/menu.webp)
+
+![How students pay separately, join a group and collect their meals at the gate](docs/how-it-works.webp)
+
+</details>
+
 ## Run locally
 
 Open `index.html` in a recent browser. The demo runs offline without a build, account or API key. It uses plain HTML, CSS and JavaScript.
