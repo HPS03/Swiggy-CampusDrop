@@ -6,12 +6,12 @@ Open index.html in a recent browser. The demo runs offline without a build, acco
 
 ## Walkthrough
 
-1. Click "Try the ₹118 meal" to open the demo. Menu prices include fees for one meal. Use the budget and vegetarian filters to narrow the list. Keep the dal rice bowl or browse three restaurants. Set the quantity from one to five. Compare regular delivery and the shared pickup.
+1. Click "Order for ₹118" to open the demo. Menu prices include fees for one meal. Use the budget and vegetarian filters to narrow the list. Keep the dal rice bowl or browse three restaurants. Set the quantity from one to five. Compare regular delivery and the shared pickup.
 2. Pick either the 7:45 pm or 8:15 pm slot and simulate payment. The default meal costs ₹118 with a shared delivery and ₹145 with regular delivery.
-3. Check the slot at the cutoff. Open the arrival alert and enter 4821 to simulate the rider confirming collection.
-4. Restart and simulate a cancellation after payment. Request a refund or explicitly approve ₹27 extra for regular delivery.
+3. Check the slot at the cutoff. Select Track Order and enter 4821 to simulate the rider confirming collection.
+4. After a shared payment, use Cancel Order to request a refund or keep your order. Choose “What if another student cancels?” to explore a short slot and select a refund or a ₹27 upgrade.
 
-Open My savings to see completed trips, spend, delivery savings and refund requests. Restart demo clears only the current order.
+Open My savings to see completed trips, spend, delivery savings and refund requests. Use Order again after collection to start a fresh bag.
 
 All restaurant data, prices, slot counts, times, codes and payments are illustrative. No real orders, Swiggy MCP calls, identity verification or payment processing occur. Reloading clears the demo.
 

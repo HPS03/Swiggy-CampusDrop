@@ -1,4 +1,6 @@
 'use strict';
+const paymentNote='<p class="payment-note">Simulated payment. No money will be charged.</p>';
+const activeSteps=['slot','cancel','confirmCancel','track','arrive'];
 const app = document.querySelector('#app');
 const restaurants = [
   {name:'Campus Kitchen', meals:[['Dal rice bowl',100],['Paneer roll',120],['Veg pulao',110]]},
@@ -48,7 +50,7 @@ function reset(){
 }
 function render(step){
   currentStep=step;
-  const active=['slot','cancel','track','arrive'].includes(step);
+  const active=activeSteps.includes(step);
   document.querySelector('#bagText').textContent=active?'My order':'My bag';
   document.querySelector('#join').textContent=active?'View order →':'Join for ₹118 →';
   document.querySelector('#order').scrollTop=0;
@@ -72,7 +74,7 @@ function render(step){
   const bill = row(quantity+' × '+name,'₹'+price)+row('Other charges','₹10');
   switch(step){
     case 'bag':
-      show('Your bag at 7:10 pm',name,
+      show('Your Bag',name,
         `<div class="quantity"><button class="secondary" aria-label="Decrease quantity" data-action="minus" ${quantity===1?'disabled':''}>−</button>${quantity}<button class="secondary" aria-label="Increase quantity" data-action="plus" ${quantity===5?'disabled':''}>+</button><b>₹${price}</b></div>`+
         comparison+'<small>Includes ₹10 in other charges and ₹35 or ₹8 for delivery.</small>'+
         button('compare','Compare delivery options')+button('menu','Change meal',true)+button('restaurants','Browse restaurants',true));
@@ -96,16 +98,22 @@ function render(step){
     case 'review':
       show('Review order',shared?'CampusDrop':'Regular delivery',bill+row('Delivery fee',shared?'₹8':'₹35')+
         row('Total','₹'+total)+pickup+(shared?'<p>If fewer than five orders remain at cutoff, choose a refund or pay extra for regular delivery.</p>':'')+
-        button('pay','Pay ₹'+total+' in demo')+button('compare','Back to options',true));
+        paymentNote+button('pay','Pay ₹'+total)+button('compare','Back to options',true));
       break;
     case 'slot':
       show('Payment complete','5 of 5 orders','<progress max="5" value="5" aria-label="Slot full"></progress>'+amount+row('Cutoff',slot.cutoff)+pickup+
-        '<p>Your order fills the slot. Advance the demo clock or simulate another student cancelling.</p>'+
-        button('track','Check slot at '+slot.cutoff)+button('cancel','Simulate a cancellation',true));
+        '<p>Your order fills the last place. The restaurant will confirm the group at the cutoff.</p>'+
+        button('track','Check slot at '+slot.cutoff)+button('confirmCancel','Cancel Order',true)+
+        button('cancel','What if another student cancels?',true));
+      break;
+    case 'confirmCancel':
+      show('Main gate','Cancel your order?',row(name,'₹'+total)+
+        '<p>You’ll leave the shared pickup and request a full refund. This applies only to your meal.</p>'+
+        button('refund','Cancel and request ₹'+total+' refund')+button('slot','Keep my order',true));
       break;
     case 'cancel':
       show('Slot cancelled at '+slot.cutoff,'4 of 5 orders',amount+row('New regular arrival',slot.fallback)+
-        '<p>No extra charge without your approval.</p>'+button('refund','Request ₹'+drop+' refund')+
+        '<p>Another student left the group. Choose a refund or switch to regular delivery.</p>'+paymentNote+button('refund','Request ₹'+drop+' refund')+
         button('switch','Pay ₹27 extra for regular delivery',true));
       break;
     case 'refund':
@@ -117,11 +125,11 @@ function render(step){
     case 'track':
       show(shared?'Slot confirmed':'Regular delivery','On the way',`<div class="route"><img src="assets/delivery-boy.svg" alt=""><b>${vendor.name}</b><b>Main gate</b></div>`+amount+pickup+row('Your bag','CD-05')+
         (shared?'<p>One rider is bringing five labelled bags. Keep your code private until pickup.</p>':'')+
-        button('arrive','View arrival alert'));
+        button('arrive','Track Order'));
       break;
     case 'arrive':
       show('Ready at the main gate','Pickup code 4821',row('Bag number','CD-05')+row('Time',time)+
-        '<p>Show the code to the rider. For this demo, enter it below to verify the handoff.</p><label>Pickup code<input inputmode="numeric" maxlength="4" autocomplete="off"></label><div role="alert"></div>'+
+        '<p>Enter your pickup code to confirm you received the correct bag.</p><label>Pickup code<input inputmode="numeric" maxlength="4" autocomplete="off"></label><div role="alert"></div>'+
         button('verify','Confirm collection'));
       break;
     case 'done':
@@ -129,7 +137,7 @@ function render(step){
       stats.spent+=total;
       dashboard();
       show('Order complete',shared?'₹27 saved':'Meal collected',row('Regular total','₹'+regular)+amount+
-        row('Collected at',time)+button('savings','View my savings')+button('reset','Try another order',true));
+        row('Collected at',time)+button('savings','View my savings')+button('reset','Order again',true));
   }
 }
 app.addEventListener('click',event=>{
@@ -175,7 +183,6 @@ app.addEventListener('click',event=>{
   }
   render(action);
 });
-document.querySelector('#reset').onclick=reset;
 reset();
 dashboard();
 
@@ -198,7 +205,7 @@ function openBag(){
 }
 function choose(r,m){
   // Reopen a paid order instead of discarding it when the dialog is closed.
-  if(!['slot','cancel','track','arrive'].includes(currentStep)){
+  if(!activeSteps.includes(currentStep)){
     reset();
     vendor=restaurants[r];
     meal=vendor.meals[m];

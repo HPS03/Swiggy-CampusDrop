@@ -58,8 +58,8 @@ dialog{width:min(450px,95vw);max-height:92dvh;border:none;border-radius:14px;pad
 dialog::backdrop{background:#230b08b8}
 body:has(dialog[open]){overflow:hidden}
 .bar{padding:14px 20px;color:white;background:#821713;gap:16px;font-weight:bold}
-#reset{margin-left:auto;font-size:14px}
-#close{font-size:28px}
+#close{margin-left:auto;font-size:28px;width:44px;height:44px;line-height:1}
+#app .payment-note{background:#fff3df;color:#6e351a;border-radius:8px;padding:10px 12px;margin:12px 0 0;font-size:15px}
 #app{padding:22px 24px 12px}
 #app strong{color:#b32a13;font-size:15px}
 #app h2{font-size:30px;margin:9px 0 20px;outline:0}
