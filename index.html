@@ -7,18 +7,38 @@
 <link rel="stylesheet" href="style.css">
 <script defer src="app.js"></script>
 </head>
-<body>
-<header><strong>CampusDrop</strong><button id="reset">Restart demo</button></header>
+<body id="home">
+<section class="hero">
+<header><div class="wrap nav">
+<a href="#home" class="brand">CampusDrop<span>.</span></a>
+<nav id="links"><a href="#home">Home</a><a href="#menu">Menu</a><a href="#how">How it works</a><a href="#summary">My savings</a></nav>
+<button class="gold" id="open"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16l1 15H3zM8 10V6a4 4 0 0 1 8 0v4"/></svg> My bag</button>
+<button id="toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="links">☰</button>
+</div></header>
+<div class="wrap hero-body"><div class="copy">
+<div class="script">ABV-IIITM Gwalior</div>
+<h1>Dinner for one.<br>Delivery for <i>five.</i></h1>
+<p>Order your own meal and share the ride to the main gate. Save ₹27 on delivery when five orders join.</p>
+<a class="gold" href="#menu">Explore menu <span>→</span></a><button id="quick">Try the ₹118 meal</button>
+</div><div class="photo"><img src="assets/hero-banner.png" alt="Stacked burger with lettuce, tomato and cheese"></div></div>
+</section>
 <main>
-<section class="intro">
-<b>ABV-IIITM Gwalior</b>
-<h1>Dinner for one.<br><em>Delivery for five.</em></h1>
-<p>Choose your meal and pay separately. Share a trip to the main gate with four other students.</p>
-<small>Hungry Hackers / Simulated orders and payments</small>
+<section class="wrap" id="menu">
+<div class="script">Tonight’s menu</div>
+<h2>Campus <i>favourites</i></h2>
+<div id="filters" aria-label="Filter menu"></div>
+<div id="cards"></div>
 </section>
-<section class="phone" aria-label="Order simulator">
-<div class="bar"><span id="vendor">Campus Kitchen</span> <span>DEMO</span></div>
-<div id="app" aria-live="polite"></div>
-</section>
-</main><details><summary>View session dashboard</summary><div id="stats"></div><p>Simulated activity on this device. Each successful shared pickup represents a separate five-order trip. Savings compare your payment with regular delivery.</p></details>
+<section id="how"><div class="wrap explanation">
+<div class="rider"><img src="assets/delivery-boy.svg" alt="Delivery rider"></div>
+<div><div class="script">One trip to the gate</div><h2>How it <i>works</i></h2>
+<ol><li><b>Choose a meal and pay separately.</b> Pick a restaurant and compare the full price for each delivery option.</li>
+<li><b>Join four other students.</b> Order by 7:15 pm for 7:45 pm pickup or by 7:45 pm for 8:15 pm pickup.</li>
+<li><b>Collect your bag.</b> Show your code at the main gate. If the slot falls short, choose a refund or pay ₹27 more for regular delivery.</li></ol>
+<a class="gold" href="#menu">Choose dinner →</a></div></div></section>
+<section id="summary" class="wrap"><div class="script">This visit</div><h2>My <i>savings</i></h2><div id="stats"></div>
+<p>Demo totals reset on refresh. Only collected meals count towards spending and savings.</p></section>
+</main>
+<footer>Hungry Hackers &nbsp; / &nbsp; ABV-IIITM Gwalior<br>Student prototype • All orders and payments are simulated.</footer>
+<dialog id="order" aria-label="CampusDrop checkout"><div class="bar"><span id="vendor"></span><button id="reset">Restart demo</button><button id="close" aria-label="Close checkout">×</button></div><div id="app" aria-live="polite"></div><small>Demo only. No real payment or order.</small></dialog>
 </body></html>

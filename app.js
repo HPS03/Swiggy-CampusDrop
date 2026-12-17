@@ -5,6 +5,14 @@ const restaurants = [
   {name:'Dosa House', meals:[['Masala dosa',95],['Idli sambar',80],['Onion uttapam',115]]},
   {name:'Bowl Club', meals:[['Rajma rice',115],['Chole rice',105],['Veg noodles',130]]}
 ];
+const specials = [
+  ['Classic cheeseburger',135,'cta-banner.png',0],
+  ['Grilled veg sandwich',90,'sandwitch.png',1],
+  ['Garden pizza',155,'pizza3.webp',2],
+  ['Spicy chicken wings',165,'promo-3.png',0],
+  ['Double stack burger',175,'hero-banner.png',2]
+];
+for(const [name,price,,index] of specials) restaurants[index].meals.push([name,price]);
 const slots = [
   {cutoff:'7:15 pm', pickup:'7:45 pm', fallback:'7:50 pm'},
   {cutoff:'7:45 pm', pickup:'8:15 pm', fallback:'8:20 pm'}
@@ -21,7 +29,7 @@ function dashboard(){
 const row = (label,value) => `<div class="row"><span>${label}</span><b>${value}</b></div>`;
 const button = (action,label,secondary=false) =>
   `<button data-action="${action}" class="${secondary?'secondary':''}">${label}</button>`;
-let meal, shared, switched;
+let meal, shared, switched, currentStep;
 function show(label,title,body){
   app.innerHTML = `<strong>${label}</strong><h2 tabindex="-1">${title}</h2>${body}`;
   app.querySelector('h2').focus({preventScroll:true});
@@ -36,6 +44,7 @@ function reset(){
   render('bag');
 }
 function render(step){
+  currentStep=step;
   document.querySelector('#vendor').textContent=vendor.name;
   const [name,unit] = meal;
   const price=unit*quantity;
@@ -48,7 +57,7 @@ function render(step){
   switch(step){
     case 'bag':
       show('Your bag at 7:10 pm','Your dinner', `<div class="quantity"><button class="secondary" aria-label="Decrease quantity" data-action="minus" ${quantity===1?'disabled':''}>−</button>${quantity}<button class="secondary" aria-label="Increase quantity" data-action="plus" ${quantity===5?'disabled':''}>+</button></div>`+bill+row('Delivery fee','₹35')+
-        row('Total','₹'+regular)+'<p>Regular delivery by 7:30 pm. Save ₹27 if you can wait 15 extra minutes.</p>'+
+        row('Total','₹'+regular)+'<p>Regular delivery by 7:30 pm. Save ₹27 if you can wait '+(slot===slots[0]?15:45)+' extra minutes.</p>'+
         button('compare','Compare delivery options')+button('menu','Change meal',true)+button('restaurants','Browse restaurants',true));
       break;
     case 'restaurants':
@@ -56,7 +65,7 @@ function render(step){
         button('vendor'+i,r.name+' · from ₹'+Math.min(...r.meals.map(m=>m[1])),true)).join('')+button('bag','Back to bag',true));
       break;
     case 'menu':
-      show('Vegetarian menu','Choose one meal',vendor.meals.map(([food,cost],i)=>
+      show('Restaurant menu','Choose one meal',vendor.meals.map(([food,cost],i)=>
         button('meal'+i,food+' · ₹'+cost,true)).join(''));
       break;
     case 'compare':
@@ -145,3 +154,67 @@ app.addEventListener('click',event=>{
 document.querySelector('#reset').onclick=reset;
 reset();
 dashboard();
+
+const modal=document.querySelector('#order');
+const filters=document.querySelector('#filters');
+const cards=document.querySelector('#cards');
+const nav=document.querySelector('#links');
+const toggle=document.querySelector('#toggle');
+function menuToggle(visible){
+  nav.classList.toggle('visible',visible);
+  toggle.setAttribute('aria-expanded',String(visible));
+}
+toggle.onclick=()=>menuToggle(!nav.classList.contains('visible'));
+nav.onclick=()=>menuToggle(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menuToggle(false)});
+function openBag(){
+  menuToggle(false);
+  modal.showModal();
+  modal.scrollTop=0;
+}
+function choose(r,m){
+  // Reopen a paid order instead of discarding it when the dialog is closed.
+  if(!['slot','cancel','track','arrive'].includes(currentStep)){
+    reset();
+    vendor=restaurants[r];
+    meal=vendor.meals[m];
+    render('bag');
+  }
+  openBag();
+}
+document.querySelector('#close').onclick=()=>modal.close();
+document.querySelector('#open').onclick=openBag;
+document.querySelector('#quick').onclick=()=>choose(0,0);
+modal.addEventListener('click',event=>{
+  const rect=modal.getBoundingClientRect();
+  if(event.target===modal && (event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)) modal.close();
+});
+function drawCards(selected){
+  const all=selected===-1;
+  const choices=specials.map(([name,price,image,index])=>({
+    name,price,image,index,item:restaurants[index].meals.findIndex(([n])=>n===name)
+  }));
+  let html='';
+  if(!all){
+    const shop=restaurants[selected];
+    html='<section class="shop"><h3>'+shop.name+'</h3>'+shop.meals.map(([name,price],j)=>
+      '<div class="row"><span>'+name+' · ₹'+price+'</span><button data-shop="'+selected+'" data-item="'+j+'">Order</button></div>').join('')+'</section>';
+  } else {
+    html=choices.map(({name,price,image,index,item})=>
+      '<article><img loading="lazy" src="assets/'+image+'" alt="'+name+'"><small>'+restaurants[index].name+'</small><h3>'+name+'</h3><div class="row"><b>₹'+price+'</b><button data-shop="'+index+'" data-item="'+item+'">Order now</button></div></article>').join('')+
+      '<article class="special"><small>Campus Kitchen</small><h3>Dal rice bowl</h3><p>₹118 with shared delivery and all charges included.</p><div class="row"><b>₹100</b><button data-shop="0" data-item="0">Order now</button></div></article>';
+  }
+  cards.innerHTML=html;
+  [...filters.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i-1===selected)));
+}
+['Featured',...restaurants.map(r=>r.name)].forEach((name,i)=>{
+  const btn=document.createElement('button');
+  btn.textContent=name;
+  btn.onclick=()=>drawCards(i-1);
+  filters.appendChild(btn);
+});
+cards.onclick=e=>{
+  const b=e.target.closest('[data-shop]');
+  if(b)choose(Number(b.dataset.shop),Number(b.dataset.item));
+};
+drawCards(-1);
