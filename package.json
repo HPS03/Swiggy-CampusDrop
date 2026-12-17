@@ -1,0 +1,1 @@
+{"name":"swiggy-campusdrop","version":"1.0.0","private":true,"scripts":{"test":"node test.cjs"},"devDependencies":{"jsdom":"24.1.3"}}

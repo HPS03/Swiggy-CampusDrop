@@ -1,0 +1,39 @@
+*{box-sizing:border-box}
+body{margin:0;color:#211e34;background:#fff6e9;font:17px/1.45 system-ui,sans-serif}
+header,main,.bar,.row{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header,main{width:min(1080px,91%);margin:auto}
+header{padding:24px 0;font-size:25px;letter-spacing:-1px}
+main{min-height:calc(100vh - 105px);padding:20px 0 52px}
+.intro{width:48%}
+h1{font-size:clamp(38px,5vw,65px);letter-spacing:-.055em;line-height:1.04;margin:26px 0}
+em,strong,.intro b{color:#bf4100;font-style:normal}
+.intro p{font-size:21px;max-width:460px}
+small,p{color:#524f60}
+.phone{width:min(100%,450px);background:white;border:6px solid #211e34;border-radius:34px;overflow:hidden;box-shadow:0 22px 55px #6d300e20}
+.bar{background:#211e34;color:white;font-weight:700;padding:19px 24px}
+.bar span{color:#ffc09d;font-size:13px;letter-spacing:2px}
+#app{padding:24px;min-height:492px}
+h2{font-size:30px;letter-spacing:-1px;margin:8px 0 20px;line-height:1.2}
+.row{padding:13px 0;border-bottom:1px solid #eee8e2;font-size:16px}
+.row b{text-align:right}
+button,input{font:inherit;border-radius:14px;width:100%;padding:13px}
+button{background:#bc4000;color:white;border:none;cursor:pointer;font-weight:700;margin-top:10px}
+button:hover{filter:brightness(.9)}
+button:focus-visible,input:focus-visible{outline:3px solid #167599;outline-offset:2px}
+.secondary,#reset{background:#fff1e6;color:#923200}
+#reset{width:auto;font-size:15px;margin:0;border:1px solid #e6b698}
+input{border:1px solid #807889;margin:8px 0}
+progress{width:100%;accent-color:#bd4100}
+[role=alert]{color:#af1b00}
+@media(max-width:800px){main{flex-direction:column;padding-top:0;justify-content:flex-start;min-height:0}.intro{width:100%;text-align:center}.intro h1,.intro p{display:none}.intro small{display:block;font-size:12px}header{font-size:21px;padding:15px 0}#app{min-height:0;padding:20px}.row{font-size:15px}.phone{border-width:4px}}
+#vendor{font-size:18px;letter-spacing:0;color:white}
+details{margin:0 auto 32px;width:min(1080px,91%);background:white;border-radius:20px;padding:22px}
+summary{font-weight:700;cursor:pointer;color:#923200}
+.quantity{display:flex;align-items:center;gap:14px}
+.quantity button{width:44px;padding:7px;margin:0;font-size:20px}
+button:disabled{opacity:.45;cursor:default}
+#app h2:focus{outline:none}
+#app button:active{transform:scale(.985)}
+#app strong{font-size:15px}
+#app p{font-size:16px}
+@media(max-width:800px){main{padding-bottom:16px}}
