@@ -4,7 +4,7 @@ Hungry Hackers, ABV-IIITM Gwalior. Student prototype for Swiggy Food for Thought
 
 [Open the live CampusDrop prototype](https://swiggy-campusdrop.vercel.app/)
 
-CampusDrop lets students pay separately and share one delivery to their campus gate. In the sample order, a dal rice bowl costs ₹118 for shared pickup at 7:45 pm or ₹145 for regular delivery at 7:30 pm.
+CampusDrop lets students pay separately and share one delivery to the same hostel gate. In the sample order, a dal rice bowl costs ₹118 for shared pickup at 7:45 pm or ₹145 for regular delivery at 7:30 pm. Both dinner slots use the hostel gate. Campus rules move pickups to the college main gate after 10 pm.
 
 [![CampusDrop homepage showing the ₹118 pickup offer, cutoff time and four of five orders filled](docs/homepage.jpg)](https://swiggy-campusdrop.vercel.app/)
 

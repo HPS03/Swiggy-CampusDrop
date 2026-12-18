@@ -70,7 +70,7 @@ function render(step){
     <div>CampusDrop<b>₹${drop}</b>${slot.pickup}</div>
     <strong>Save ₹27 for ${wait} extra minutes</strong></div>`;
   const amount = row('You paid','₹'+total);
-  const pickup = row('Pickup','Main gate')+row('Arrival',time);
+  const pickup = row('Pickup','Hostel gate')+row('Arrival',time);
   const bill = row(quantity+' × '+name,'₹'+price)+row('Other charges','₹10');
   switch(step){
     case 'bag':
@@ -80,7 +80,7 @@ function render(step){
         button('compare','Compare delivery options')+button('menu','Change meal',true)+button('restaurants','Browse restaurants',true));
       break;
     case 'restaurants':
-      show('Main gate','Choose a restaurant',restaurants.map((r,i)=>
+      show('Hostel gate','Choose a restaurant',restaurants.map((r,i)=>
         button('vendor'+i,r.name+' · from ₹'+Math.min(...r.meals.map(m=>m[1])),true)).join('')+button('bag','Back to bag',true));
       break;
     case 'menu':
@@ -88,7 +88,7 @@ function render(step){
         button('meal'+i,food+' · ₹'+cost,true)).join(''));
       break;
     case 'compare':
-      show('Main gate','Delivery options',comparison+
+      show('Hostel gate','Delivery options',comparison+
         row('Orders so far','4 of 5')+
         '<progress max="5" value="4" aria-label="Four of five joined"></progress><p>Join by '+slot.cutoff+'. Your payment fills the last place. Other students only see the order count.</p>'+
         button('shared','Join '+slot.pickup+' pickup · ₹'+drop)+
@@ -107,7 +107,7 @@ function render(step){
         button('cancel','What if another student cancels?',true));
       break;
     case 'confirmCancel':
-      show('Main gate','Cancel your order?',row(name,'₹'+total)+
+      show('Hostel gate','Cancel your order?',row(name,'₹'+total)+
         '<p>You’ll leave the shared pickup and request a full refund. This applies only to your meal.</p>'+
         button('refund','Cancel and request ₹'+total+' refund')+button('slot','Keep my order',true));
       break;
@@ -123,12 +123,12 @@ function render(step){
         row('Extra charge','₹0')+'<p>This is a simulated refund.</p>'+button('reset','Start again'));
       break;
     case 'track':
-      show(shared?'Slot confirmed':'Regular delivery','On the way',`<div class="route"><img src="assets/delivery-boy.svg" alt=""><b>${vendor.name}</b><b>Main gate</b></div>`+amount+pickup+row('Your bag','CD-05')+
+      show(shared?'Slot confirmed':'Regular delivery','On the way',`<div class="route"><img src="assets/delivery-boy.svg" alt=""><b>${vendor.name}</b><b>Hostel gate</b></div>`+amount+pickup+row('Your bag','CD-05')+
         (shared?'<p>One rider is bringing five labelled bags. Keep your code private until pickup.</p>':'')+
         button('arrive','Track Order'));
       break;
     case 'arrive':
-      show('Ready at the main gate','Pickup code 4821',row('Bag number','CD-05')+row('Time',time)+
+      show('Ready at the hostel gate','Pickup code 4821',row('Bag number','CD-05')+row('Time',time)+
         '<p>Enter your pickup code to confirm you received the correct bag.</p><label>Pickup code<input inputmode="numeric" maxlength="4" autocomplete="off"></label><div role="alert"></div>'+
         button('verify','Confirm collection'));
       break;
