@@ -59,6 +59,13 @@ veg.onchange();
 assert.equal(results().length,0);
 find('#clear').click();
 assert.equal(results().length,14);
+const images=results().map(card=>{
+  const img=card.querySelector("img");
+  assert.equal(img.alt,card.querySelector("h3").textContent);
+  assert.ok(fs.existsSync(img.src),img.src);
+  return img.src;
+});
+assert.equal(new Set(images).size,14);
 finishOrder();
 find('#order').showModal=()=>{};
 find('#join').click();

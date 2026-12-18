@@ -106,8 +106,6 @@ h1{font-size:clamp(38px,10.8vw,61px);margin:10px 0 14px}.script{font-size:27px}.
 article{display:flex;flex-direction:column;justify-content:flex-end;border-radius:14px;box-shadow:0 6px 16px #773c1b08}
 article s{color:#766960;font-size:15px;margin-left:5px}
 article .row{margin-top: auto;gap:6px}
-article.compact{justify-content:center;background:linear-gradient(145deg,#fff,#fff0ce)}
-article.compact .row{margin-top:0}
 .empty{grid-column:1/-1}
 #steps{padding:15px 22px 0;gap:6px}
 #steps span{flex:1;text-align:center;font-size:13px;color:#756e66;border-top:4px solid #eee7df;padding-top:5px}

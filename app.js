@@ -3,9 +3,9 @@ const paymentNote='<p class="payment-note">Simulated payment. No money will be c
 const activeSteps=['slot','cancel','confirmCancel','track','arrive'];
 const app = document.querySelector('#app');
 const restaurants = [
-  {name:'Campus Kitchen', meals:[['Dal rice bowl',100],['Paneer roll',120],['Veg pulao',110]]},
-  {name:'Dosa House', meals:[['Masala dosa',95],['Idli sambar',80],['Onion uttapam',115]]},
-  {name:'Bowl Club', meals:[['Rajma rice',115],['Chole rice',105],['Veg noodles',130]]}
+  {name:'Campus Kitchen', meals:[['Dal rice bowl',100,'dal-rice-bowl.webp'],['Paneer roll',120,'paneer-roll.webp'],['Veg pulao',110,'veg-pulao.webp']]},
+  {name:'Dosa House', meals:[['Masala dosa',95,'masala-dosa.webp'],['Idli sambar',80,'idli-sambar.webp'],['Onion uttapam',115,'onion-uttapam.webp']]},
+  {name:'Bowl Club', meals:[['Rajma rice',115,'rajma-rice.webp'],['Chole rice',105,'chole-rice.webp'],['Veg noodles',130,'veg-noodles.webp']]}
 ];
 const specials = [
   ['Classic cheeseburger',135,'cta-banner.png',0],
@@ -14,7 +14,7 @@ const specials = [
   ['Spicy chicken wings',165,'promo-3.png',0],
   ['Double stack burger',175,'hero-banner.png',2]
 ];
-for(const [name,price,,index] of specials) restaurants[index].meals.push([name,price]);
+for(const [name,price,image,index] of specials) restaurants[index].meals.push([name,price,image]);
 const slots = [
   {cutoff:'7:15 pm', pickup:'7:45 pm', fallback:'7:50 pm'},
   {cutoff:'7:45 pm', pickup:'8:15 pm', fallback:'8:20 pm'}
@@ -228,9 +228,9 @@ const search=document.querySelector('#search');
 const budget=document.querySelector('#budget');
 const veg=document.querySelector('#veg');
 let selected=-2;
-const menu=restaurants.flatMap((shop,index)=>shop.meals.map(([name,price],item)=>{
-  const image=specials.find(s=>s[0]===name)?.[2];
-  return {name,price,index,item,image,restaurant:shop.name,
+const menu=restaurants.flatMap((shop,index)=>shop.meals.map(([name,price,image],item)=>{
+  const special=specials.some(s=>s[0]===name);
+  return {name,price,index,item,image,special,restaurant:shop.name,
     vegetarian:!['Classic cheeseburger','Spicy chicken wings','Double stack burger'].includes(name)};
 }));
 
@@ -238,15 +238,15 @@ function drawCards(){
   const query=search.value.trim().toLowerCase();
   const featured=selected===-2;
   const matches=menu.filter(d=>
-    (selected<0||d.index===selected)&&(!featured||d.image||d.name==='Dal rice bowl')&&
+    (selected<0||d.index===selected)&&(!featured||d.special||d.name==='Dal rice bowl')&&
     (d.name+' '+d.restaurant).toLowerCase().includes(query)&&
     (!veg.checked||d.vegetarian)&&d.price+18<=Number(budget.value));
   document.querySelector('#note').textContent=matches.length+(matches.length===1?' dish':' dishes')+' · Shared prices include all fees. Crossed-out prices show regular delivery.';
-  if(selected<=-1)matches.sort((a,b)=>Number(Boolean(b.image))-Number(Boolean(a.image)));
+  if(selected<=-1)matches.sort((a,b)=>Number(b.special)-Number(a.special));
   cards.classList.toggle('shop',selected>=0);
   cards.innerHTML=matches.map(({name,price,index,item,image,restaurant,vegetarian})=>
-    `<article class="${image?'':'compact'}">
-      ${image?`<img loading="lazy" src="assets/${image}" alt="${name}">`:''}
+    `<article>
+      <img loading="lazy" src="assets/${image}" alt="${name}">
       <small>${restaurant} / ${vegetarian?'Veg':'Non-veg'}</small>
       <h3>${name}</h3>
       <div class="row"><div><b>₹${price+18}</b> <s>₹${price+45}</s><small>Shared pickup</small></div>
